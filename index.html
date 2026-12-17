@@ -163,6 +163,7 @@ update(); setInterval(update,1000);
 // Melodía original y suave de piano sintetizada localmente; no necesita archivos externos.
 let audioCtx=null, playing=false, timer=null, noteIndex=0;
 const melody=[261.63,261.63,293.66,261.63,349.23,329.63,261.63,261.63,293.66,261.63,392,349.23,261.63,261.63,523.25,440,349.23,329.63,293.66,466.16,466.16,440,349.23,392,349.23];
+const melodyBeats=[.5,.5,1,1,1,2,.5,.5,1,1,1,2,.5,.5,1,1,1,1,3,.5,.5,1,1,1,2];
 function pianoNote(freq, start){
   const ctx=audioCtx, osc=ctx.createOscillator(), gain=ctx.createGain(), overtone=ctx.createOscillator(), g2=ctx.createGain();
   osc.type="sine"; osc.frequency.value=freq;
@@ -175,24 +176,33 @@ function pianoNote(freq, start){
 function scheduleMelody(){
   if(!playing)return;
   const now=audioCtx.currentTime;
-  pianoNote(melody[noteIndex%melody.length],now);
-  if(noteIndex%4===0)pianoNote(melody[(noteIndex+4)%melody.length]/2,now);
+  const beatIndex=noteIndex%melody.length;
+  pianoNote(melody[beatIndex],now);
+  if(noteIndex%4===0)pianoNote(melody[(beatIndex+4)%melody.length]/2,now);
   noteIndex++;
-  timer=setTimeout(scheduleMelody,520);
+  timer=setTimeout(scheduleMelody,melodyBeats[beatIndex]*420);
 }
-$("musicBtn").addEventListener("click",async()=>{
+async function startPiano(){
   if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state==="suspended")await audioCtx.resume();
-  playing=!playing;
-  if(playing){$("musicBtn").textContent="Ⅱ Pausar piano";scheduleMelody();}
-  else{clearTimeout(timer);$("musicBtn").textContent="♫ Activar piano";}
+  if(audioCtx.state==="running"){
+    playing=true;
+    $("musicBtn").textContent="Ⅱ Pausar piano";
+    clearTimeout(timer);
+    scheduleMelody();
+  }
+}
+$("musicBtn").addEventListener("click",async()=>{
+  if(!playing){await startPiano();return;}
+  clearTimeout(timer);
+  playing=false;
+  $("musicBtn").textContent="♫ Activar piano";
 });
-window.addEventListener("load",async()=>{
-  try{
-    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended")await audioCtx.resume();
-    if(audioCtx.state==="running"){playing=true;$("musicBtn").textContent="Ⅱ Pausar piano";scheduleMelody();}
-  }catch(e){}
+window.addEventListener("load",()=>{startPiano().catch(()=>{});});
+["pointerdown","keydown","touchstart"].forEach(eventName=>{
+  window.addEventListener(eventName,()=>{
+    if(!playing)startPiano().catch(()=>{});
+  },{once:true});
 });
 $("shareBtn").addEventListener("click",async()=>{
   const url=location.href;
