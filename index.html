@@ -92,7 +92,7 @@ button:hover{filter:brightness(1.12)}
   <h2>Cartas para Prya ♡</h2>
   <div id="lettersLocked" class="locked-letters">
     <div style="font-size:48px">🔒</div>
-    <p>Las cartas se abrirán el 16 de enero de 2027, cuando termine la cuenta regresiva.</p>
+    <p>Esta parte solo se abrirá el 16 de enero de 2027, cuando termine la cuenta regresiva.</p>
   </div>
   <div id="lettersOpen" class="letters-open hidden">
     <p style="text-align:center">Elige tu papel y diseño. El nombre de quien escribe es obligatorio.</p>
@@ -198,6 +198,7 @@ $("musicBtn").addEventListener("click",async()=>{
   playing=false;
   $("musicBtn").textContent="♫ Activar piano";
 });
+window.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>startPiano().catch(()=>{}),0);});
 window.addEventListener("load",()=>{startPiano().catch(()=>{});});
 ["pointerdown","keydown","touchstart"].forEach(eventName=>{
   window.addEventListener(eventName,()=>{
